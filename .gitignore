@@ -1,0 +1,17 @@
+# Editor and tool folders
+.vscode/
+.idea/
+.claude/
+
+# Temporary files
+*.tmp
+*.temp
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Backup files
+*.bak
+*~

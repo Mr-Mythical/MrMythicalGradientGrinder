@@ -1,0 +1,5 @@
+<Bindings>
+    <Binding name="MRMYTHICALGRADIENTGRINDER_TOGGLE" category="Mr. Mythical">
+        MrMythicalGradientGrinder.Toggle();
+    </Binding>
+</Bindings>

@@ -1,0 +1,20 @@
+## Interface: 120107
+## Title: Mr. Mythical: Gradient Grinder
+## Notes: How much of Raider.IO's score colours your characters light, the push that adds the most, and other players' gradients from mrmythical.com
+## Version: @project-version@
+## Author: Braunerr
+## IconTexture: Interface\AddOns\MrMythicalGradientGrinder\Logo.tga
+## SavedVariables: MrMythicalGradientGrinderDB
+## AddonCompartmentFunc: MrMythicalGradientGrinder_OnAddonCompartmentClick
+
+Libs\LibMrMythicalUI\embeds.xml
+Data\ScoreTiers.lua
+Data\Profiles.lua
+Gradient.lua
+Format.lua
+ProfileIndex.lua
+Recorder.lua
+Core.lua
+Tooltip.lua
+UI\Bar.lua
+UI\Window.lua
