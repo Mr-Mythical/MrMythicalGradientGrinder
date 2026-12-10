@@ -5,7 +5,8 @@ Mythical.lua - What every Mr. Mythical addon shares about the site
 - Character keys: the one spelling of region, realm and name that the site,
   the leaderboard server and the addons all use to match a character.
 - Site addresses for a character or a gradient, and a dialog to copy them,
-  since an addon cannot open a browser.
+  since an addon cannot open a browser. Each carries a tag (`?src=addon`)
+  so the site can count the visits that addon links bring.
 - The supporter badge text for tooltips.
 
 The key rules must match the site's `squash` and the leaderboard server; see
@@ -128,19 +129,42 @@ function lib:UrlEncode(text)
 	end))
 end
 
+-- The tag a copied link carries so the site can count visits that came from
+-- an addon: "addon", unless the addon names itself (Gradient Grinder passes
+-- "grinder"). The site counts only the sources it knows (ARRIVAL_SOURCES in
+-- its usage counters) and takes the tag out of the address bar.
+local function sourceTag(source)
+	local tag = type(source) == "string" and gsub(lower(source), "[^%l%d%-]", "") or ""
+	if tag == "" then
+		tag = "addon"
+	end
+	return "src=" .. tag
+end
+
+--- An address on mrmythical.com for copying, tagged with where it came from.
+--- @param path string|nil "/support"; nil or "" for the front page
+--- @param source string|nil see sourceTag
+function lib:SiteURL(path, source)
+	path = path or ""
+	if path == "" then
+		path = "/"
+	end
+	return ("%s%s%s%s"):format(self.Links.SITE, path, path:find("?", 1, true) and "&" or "?", sourceTag(source))
+end
+
 --- The character's page on mrmythical.com; nil when the region is not one the site covers.
 --- The site turns the realm key into the realm's address.
-function lib:CharacterURL(name, realm, region)
+function lib:CharacterURL(name, realm, region, source)
 	local key = self:CharacterKey(name, realm, region)
 	if not key then
 		return nil
 	end
 	local r, realmKey, nameKey = key:match("^([^:]+):([^:]+):(.+)$")
-	return ("%s/character/%s/%s/%s"):format(self.Links.SITE, r, self:UrlEncode(realmKey), self:UrlEncode(nameKey))
+	return self:SiteURL(("/character/%s/%s/%s"):format(r, self:UrlEncode(realmKey), self:UrlEncode(nameKey)), source)
 end
 
 --- Gradient Grinder on mrmythical.com with these scores (whole, highest first, at most 30).
-function lib:GradientURL(scores)
+function lib:GradientURL(scores, source)
 	local list = {}
 	for _, score in ipairs(scores or {}) do
 		local whole = math.floor((tonumber(score) or 0) + 0.5)
@@ -154,7 +178,7 @@ function lib:GradientURL(scores)
 	while #list > 30 do
 		table.remove(list)
 	end
-	return ("%s/gradient?scores=%s"):format(self.Links.SITE, table.concat(list, ","))
+	return self:SiteURL("/gradient?scores=" .. table.concat(list, ","), source)
 end
 
 --- Tooltip text for a character whose player supports Mr. Mythical on Patreon.
@@ -256,9 +280,14 @@ end
 --[[ Links panel: the site, Discord and Patreon, each with a Copy button. ]]
 
 local LINK_ROWS = {
-	{ label = "Website", key = "SITE", note = "Score calculator, character pages, Gradient Grinder" },
+	{ label = "Website", key = "SITE", path = "/", note = "Score calculator, character pages, Gradient Grinder" },
 	{ label = "Discord", key = "DISCORD", note = "Questions, ideas and weekly reset posts" },
-	{ label = "Support on Patreon", key = "SUPPORT", note = "Keep the tools free, browse ad-free, get the badge" },
+	{
+		label = "Support on Patreon",
+		key = "SUPPORT",
+		path = "/support",
+		note = "Keep the tools free, browse ad-free, get the badge",
+	},
 }
 
 --- @param parent Frame
@@ -285,7 +314,8 @@ function lib:CreateLinksPanel(parent, opts)
 
 	frame.Rows = {}
 	for i, link in ipairs(LINK_ROWS) do
-		local url = self.Links[link.key]
+		-- Links to the site are copied with the source tag.
+		local url = link.path and self:SiteURL(link.path) or self.Links[link.key]
 		local row = CreateFrame("Frame", nil, frame)
 		row:SetSize(width, rowHeight)
 		row:SetPoint("TOPLEFT", 0, -top - (i - 1) * rowHeight)

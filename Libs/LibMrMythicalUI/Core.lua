@@ -3,7 +3,7 @@ Core.lua - LibMrMythicalUI-1.0 registration and asset root resolution
 ]]
 
 local hostAddon = ...
-local MAJOR, MINOR = "LibMrMythicalUI-1.0", 11
+local MAJOR, MINOR = "LibMrMythicalUI-1.0", 12
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then
 	return
