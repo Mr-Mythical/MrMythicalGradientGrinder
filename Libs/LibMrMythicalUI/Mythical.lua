@@ -4,13 +4,13 @@ Mythical.lua - What every Mr. Mythical addon shares about the site
 - Links to mrmythical.com and Discord, and a panel that lists them. The
   panel asks for no support and links to no support page: Blizzard's addon
   policy allows no donation requests or advertisements in game, and a link
-  that is only copied counts too.
+  that is only copied counts too. For the same reason there is no supporter
+  badge: nothing in game depends on who pays.
 - Character keys: the one spelling of region, realm and name that the site,
   the leaderboard server and the addons all use to match a character.
 - Site addresses for a character or a gradient, and a dialog to copy them,
   since an addon cannot open a browser. Each carries a tag (`?src=addon`)
   so the site can count the visits that addon links bring.
-- The supporter badge text for tooltips.
 
 The key rules must match the site's `squash` and the leaderboard server; see
 the addon data contract in the Leaderboard-server README.
@@ -181,11 +181,6 @@ function lib:GradientURL(scores, source)
 		table.remove(list)
 	end
 	return self:SiteURL("/gradient?scores=" .. table.concat(list, ","), source)
-end
-
---- Tooltip text for a character whose player supports Mr. Mythical on Patreon.
-function lib:SupporterBadgeText()
-	return ("|T%sicons\\logo:14:14|t Mr. Mythical supporter"):format(self:GetAssetRoot())
 end
 
 --[[ Copy dialog: one for all addons that embed this version. ]]
