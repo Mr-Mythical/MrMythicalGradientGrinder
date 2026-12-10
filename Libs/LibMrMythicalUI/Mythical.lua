@@ -1,7 +1,10 @@
 --[[
 Mythical.lua - What every Mr. Mythical addon shares about the site
 
-- Links to mrmythical.com, Discord and Patreon, and a panel that lists them.
+- Links to mrmythical.com and Discord, and a panel that lists them. The
+  panel asks for no support and links to no support page: Blizzard's addon
+  policy allows no donation requests or advertisements in game, and a link
+  that is only copied counts too.
 - Character keys: the one spelling of region, realm and name that the site,
   the leaderboard server and the addons all use to match a character.
 - Site addresses for a character or a gradient, and a dialog to copy them,
@@ -19,7 +22,6 @@ local lib = LibStub(MAJOR)
 lib.Links = {
 	SITE = "https://mrmythical.com",
 	DISCORD = "https://discord.gg/hvREYuvJ6w",
-	SUPPORT = "https://mrmythical.com/support",
 }
 
 local REGIONS = { [1] = "us", [2] = "kr", [3] = "eu", [4] = "tw" }
@@ -142,7 +144,7 @@ local function sourceTag(source)
 end
 
 --- An address on mrmythical.com for copying, tagged with where it came from.
---- @param path string|nil "/support"; nil or "" for the front page
+--- @param path string|nil "/addons"; nil or "" for the front page
 --- @param source string|nil see sourceTag
 function lib:SiteURL(path, source)
 	path = path or ""
@@ -277,17 +279,12 @@ function lib:ShowCopyDialog(title, text, hint)
 	return copyDialog
 end
 
---[[ Links panel: the site, Discord and Patreon, each with a Copy button. ]]
+--[[ Links panel: the site and Discord, each with a Copy button.
+No row may ask for support or donations; see the note at the top of this file. ]]
 
 local LINK_ROWS = {
 	{ label = "Website", key = "SITE", path = "/", note = "Score calculator, character pages, Gradient Grinder" },
 	{ label = "Discord", key = "DISCORD", note = "Questions, ideas and weekly reset posts" },
-	{
-		label = "Support on Patreon",
-		key = "SUPPORT",
-		path = "/support",
-		note = "Keep the tools free, browse ad-free, get the badge",
-	},
 }
 
 --- @param parent Frame

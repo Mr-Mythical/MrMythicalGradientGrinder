@@ -344,7 +344,7 @@ T.ok(#files > 30, "toc lists the library and the addon (" .. #files .. " files)"
 local GG = MrMythicalGradientGrinder
 local lib = LibStub("LibMrMythicalUI-1.0")
 local _, minor = lib:GetVersion()
-T.eq(minor, 12, "embedded library minor")
+T.eq(minor, 13, "embedded library minor")
 
 -- The event frame Core.lua made.
 local events
