@@ -293,7 +293,7 @@ local function refreshOwn(bar)
 			GG.Print("Record a character with a Mythic+ score first.")
 			return
 		end
-		lib():ShowCopyDialog("Share your gradient", lib():GradientURL(scores))
+		lib():ShowCopyDialog("Share your gradient", lib():GradientURL(scores, "grinder"))
 	end
 end
 
@@ -339,7 +339,7 @@ local function refreshProfile(bar)
 	frame.ShareButton:Show()
 	frame.BackButton:Show()
 	frame._share = function()
-		local url = lib():CharacterURL(profile.main, profile.realm, profile.region)
+		local url = lib():CharacterURL(profile.main, profile.realm, profile.region, "grinder")
 		if url then
 			lib():ShowCopyDialog(("%s on Mr. Mythical"):format(profile.main or "?"), url)
 		end

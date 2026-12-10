@@ -344,7 +344,7 @@ T.ok(#files > 30, "toc lists the library and the addon (" .. #files .. " files)"
 local GG = MrMythicalGradientGrinder
 local lib = LibStub("LibMrMythicalUI-1.0")
 local _, minor = lib:GetVersion()
-T.eq(minor, 11, "embedded library minor")
+T.eq(minor, 13, "embedded library minor")
 
 -- The event frame Core.lua made.
 local events
@@ -400,7 +400,7 @@ step("window", function()
 	T.ok(frame.Rows[1].Name._text:find("Braunerr") ~= nil, "highest first")
 	frame.ShareButton._scripts.OnClick(frame.ShareButton)
 	local dialog = _G.LibMrMythicalUICopyDialog
-	T.ok(dialog and dialog._text == "https://mrmythical.com/gradient?scores=3125,2900", "share link " .. tostring(dialog and dialog._text))
+	T.ok(dialog and dialog._text == "https://mrmythical.com/gradient?scores=3125,2900&src=grinder", "share link " .. tostring(dialog and dialog._text))
 	-- Leave Altchar out.
 	frame.Rows[2].Check._scripts.OnClick(frame.Rows[2].Check)
 	T.ok(MrMythicalGradientGrinderDB.excluded["eu:tarrenmill:altchar"], "excluded")
@@ -431,7 +431,7 @@ step("profiles", function()
 	T.eq(frame.ScoreValue._text:match("(%d+%.%d)"), "72.1", "site's gradient")
 	T.ok(not frame.Rows[1].Check:IsShown(), "read only")
 	frame.ShareButton._scripts.OnClick(frame.ShareButton)
-	T.eq(_G.LibMrMythicalUICopyDialog._text, "https://mrmythical.com/character/eu/kazzak/someone", "character link")
+	T.eq(_G.LibMrMythicalUICopyDialog._text, "https://mrmythical.com/character/eu/kazzak/someone?src=grinder", "character link")
 	frame.BackButton._scripts.OnClick(frame.BackButton)
 	T.ok(frame.Heading._text == "Your gradient", "back to own")
 

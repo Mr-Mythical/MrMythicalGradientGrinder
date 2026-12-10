@@ -1,12 +1,16 @@
 --[[
 Mythical.lua - What every Mr. Mythical addon shares about the site
 
-- Links to mrmythical.com, Discord and Patreon, and a panel that lists them.
+- Links to mrmythical.com and Discord, and a panel that lists them. The
+  panel asks for no support and links to no support page: Blizzard's addon
+  policy allows no donation requests or advertisements in game, and a link
+  that is only copied counts too. For the same reason there is no supporter
+  badge: nothing in game depends on who pays.
 - Character keys: the one spelling of region, realm and name that the site,
   the leaderboard server and the addons all use to match a character.
 - Site addresses for a character or a gradient, and a dialog to copy them,
-  since an addon cannot open a browser.
-- The supporter badge text for tooltips.
+  since an addon cannot open a browser. Each carries a tag (`?src=addon`)
+  so the site can count the visits that addon links bring.
 
 The key rules must match the site's `squash` and the leaderboard server; see
 the addon data contract in the Leaderboard-server README.
@@ -18,7 +22,6 @@ local lib = LibStub(MAJOR)
 lib.Links = {
 	SITE = "https://mrmythical.com",
 	DISCORD = "https://discord.gg/hvREYuvJ6w",
-	SUPPORT = "https://mrmythical.com/support",
 }
 
 local REGIONS = { [1] = "us", [2] = "kr", [3] = "eu", [4] = "tw" }
@@ -128,19 +131,42 @@ function lib:UrlEncode(text)
 	end))
 end
 
+-- The tag a copied link carries so the site can count visits that came from
+-- an addon: "addon", unless the addon names itself (Gradient Grinder passes
+-- "grinder"). The site counts only the sources it knows (ARRIVAL_SOURCES in
+-- its usage counters) and takes the tag out of the address bar.
+local function sourceTag(source)
+	local tag = type(source) == "string" and gsub(lower(source), "[^%l%d%-]", "") or ""
+	if tag == "" then
+		tag = "addon"
+	end
+	return "src=" .. tag
+end
+
+--- An address on mrmythical.com for copying, tagged with where it came from.
+--- @param path string|nil "/addons"; nil or "" for the front page
+--- @param source string|nil see sourceTag
+function lib:SiteURL(path, source)
+	path = path or ""
+	if path == "" then
+		path = "/"
+	end
+	return ("%s%s%s%s"):format(self.Links.SITE, path, path:find("?", 1, true) and "&" or "?", sourceTag(source))
+end
+
 --- The character's page on mrmythical.com; nil when the region is not one the site covers.
 --- The site turns the realm key into the realm's address.
-function lib:CharacterURL(name, realm, region)
+function lib:CharacterURL(name, realm, region, source)
 	local key = self:CharacterKey(name, realm, region)
 	if not key then
 		return nil
 	end
 	local r, realmKey, nameKey = key:match("^([^:]+):([^:]+):(.+)$")
-	return ("%s/character/%s/%s/%s"):format(self.Links.SITE, r, self:UrlEncode(realmKey), self:UrlEncode(nameKey))
+	return self:SiteURL(("/character/%s/%s/%s"):format(r, self:UrlEncode(realmKey), self:UrlEncode(nameKey)), source)
 end
 
 --- Gradient Grinder on mrmythical.com with these scores (whole, highest first, at most 30).
-function lib:GradientURL(scores)
+function lib:GradientURL(scores, source)
 	local list = {}
 	for _, score in ipairs(scores or {}) do
 		local whole = math.floor((tonumber(score) or 0) + 0.5)
@@ -154,12 +180,7 @@ function lib:GradientURL(scores)
 	while #list > 30 do
 		table.remove(list)
 	end
-	return ("%s/gradient?scores=%s"):format(self.Links.SITE, table.concat(list, ","))
-end
-
---- Tooltip text for a character whose player supports Mr. Mythical on Patreon.
-function lib:SupporterBadgeText()
-	return ("|T%sicons\\logo:14:14|t Mr. Mythical supporter"):format(self:GetAssetRoot())
+	return self:SiteURL("/gradient?scores=" .. table.concat(list, ","), source)
 end
 
 --[[ Copy dialog: one for all addons that embed this version. ]]
@@ -253,12 +274,12 @@ function lib:ShowCopyDialog(title, text, hint)
 	return copyDialog
 end
 
---[[ Links panel: the site, Discord and Patreon, each with a Copy button. ]]
+--[[ Links panel: the site and Discord, each with a Copy button.
+No row may ask for support or donations; see the note at the top of this file. ]]
 
 local LINK_ROWS = {
-	{ label = "Website", key = "SITE", note = "Score calculator, character pages, Gradient Grinder" },
+	{ label = "Website", key = "SITE", path = "/", note = "Score calculator, character pages, Gradient Grinder" },
 	{ label = "Discord", key = "DISCORD", note = "Questions, ideas and weekly reset posts" },
-	{ label = "Support on Patreon", key = "SUPPORT", note = "Keep the tools free, browse ad-free, get the badge" },
 }
 
 --- @param parent Frame
@@ -285,7 +306,8 @@ function lib:CreateLinksPanel(parent, opts)
 
 	frame.Rows = {}
 	for i, link in ipairs(LINK_ROWS) do
-		local url = self.Links[link.key]
+		-- Links to the site are copied with the source tag.
+		local url = link.path and self:SiteURL(link.path) or self.Links[link.key]
 		local row = CreateFrame("Frame", nil, frame)
 		row:SetSize(width, rowHeight)
 		row:SetPoint("TOPLEFT", 0, -top - (i - 1) * rowHeight)
